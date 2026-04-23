@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avengers Crowd Runner</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body { margin: 0; overflow: hidden; background: #000; font-family: sans-serif; color: white; }
+        #hud { position: absolute; top: 10px; left: 10px; display: flex; gap: 10px; z-index: 10; }
+        .badge { background: rgba(0,0,0,0.7); padding: 10px; border-radius: 5px; font-size: 18px; border: 1px solid #ed1d24; }
+        #menu, #shop { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+                       background: rgba(0,0,0,0.9); padding: 40px; border-radius: 15px; text-align: center; z-index: 20; border: 2px solid #ed1d24; }
+        .hidden { display: none !important; }
+        button { background: #ed1d24; color: white; border: none; padding: 10px 30px; font-size: 20px; border-radius: 5px; cursor: pointer; margin: 10px; }
+        button:hover { background: #ff2a2a; }
+        #bossBar { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 300px; text-align: center; }
+        #bossBarBg { width: 100%; height: 20px; background: #333; border-radius: 10px; overflow: hidden; border: 1px solid #fff; }
+        #bossBarFill { height: 100%; background: #ff0000; width: 100%; transition: width 0.3s; }
+    </style>
+</head>
+<body>
+    <div id="hud">
+        <div class="badge">Gold: <span id="gold">2000</span></div>
+        <div class="badge">Level: <span id="level">2</span></div>
+        <div class="badge">Squad: <span id="crowd">0</span></div>
+    </div>
+
+    <div id="bossBar">
+        <div id="bossName">ULTRON LVL 2</div>
+        <div id="bossBarBg"><div id="bossBarFill"></div></div>
+    </div>
+
+    <div id="menu">
+        <h1>AVENGERS<br><span style="font-size: 20px; color: #aaa;">CROWD RUNNER</span></h1>
+        <div style="margin: 20px; font-size: 24px;">Gold: <span id="menuGold">2000</span></div>
+        <button id="startBtn" onclick="startGame()">START</button>
+        <button onclick="openShop()">HERO SHOP</button>
+    </div>
+
+    <div id="shop" class="hidden">
+        <h2>HERO SHOP</h2>
+        <p>UMP Gun: 10,000 Gold</p>
+        <button onclick="alert('Need more gold!')">BUY UMP</button>
+        <button onclick="closeShop()">BACK</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // Your Game Logic
+        let gold = 2000;
+        let scene, camera, renderer, player;
+
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.body.appendChild(renderer.domElement);
+
+            const light = new THREE.DirectionalLight(0xffffff, 1);
+            light.position.set(0, 10, 10);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0x404040));
+
+            // Create the road (The Bridge)
+            const roadGeo = new THREE.BoxGeometry(10, 0.1, 1000);
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
+            const road = new THREE.Mesh(roadGeo, roadMat);
+            road.position.z = -500;
+            scene.add(road);
+
+            // Create Player
+            const playerGeo = new THREE.BoxGeometry(1, 1, 1);
+            const playerMat = new THREE.MeshStandardMaterial({ color: 0xed1d24 });
+            player = new THREE.Mesh(playerGeo, playerMat);
+            player.position.y = 0.5;
+            scene.add(player);
+
+            camera.position.set(0, 5, 10);
+            camera.lookAt(player.position);
+        }
+
+        function startGame() {
+            document.getElementById('menu').classList.add('hidden');
+            init();
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            player.position.z -= 0.1; // Auto-run forward
+            camera.position.z -= 0.1;
+            renderer.render(scene, camera);
+        }
+
+        function openShop() { document.getElementById('shop').classList.remove('hidden'); }
+        function closeShop() { document.getElementById('shop').classList.add('hidden'); }
+    </script>
+</body>
+</html>
